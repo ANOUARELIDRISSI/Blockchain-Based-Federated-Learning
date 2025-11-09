@@ -8,9 +8,12 @@ import numpy as np
 import copy
 import json
 from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier, AdaBoostClassifier, VotingClassifier, BaggingClassifier, StackingClassifier
 from sklearn.svm import SVC
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 
 from src.dataloader import AirQualityDataLoader
@@ -40,20 +43,51 @@ class FederatedMLClient:
         self.num_samples = len(X_data)
     
     def _create_model(self, model_type):
-        """Crée le modèle selon le type spécifié"""
+        """Crée le modèle selon le type spécifié (avec support d'ensemble learning)"""
         if model_type == 'random_forest':
             return RandomForestClassifier(n_estimators=50, random_state=42, max_depth=10)
         elif model_type == 'svm':
             return SVC(kernel='rbf', C=1.0, random_state=42, probability=True)
         elif model_type == 'logistic_regression':
             return LogisticRegression(max_iter=1000, random_state=42, multi_class='multinomial')
+        
+        # Ensemble Learning Methods
+        elif model_type == 'gradient_boosting':
+            return GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=5, random_state=42)
+        elif model_type == 'adaboost':
+            base_estimator = DecisionTreeClassifier(max_depth=3, random_state=42)
+            return AdaBoostClassifier(estimator=base_estimator, n_estimators=50, learning_rate=1.0, random_state=42)
+        elif model_type == 'bagging':
+            base_estimator = DecisionTreeClassifier(max_depth=10, random_state=42)
+            return BaggingClassifier(estimator=base_estimator, n_estimators=50, random_state=42, max_samples=0.8)
+        elif model_type == 'voting':
+            # Voting ensemble with multiple base models
+            estimators = [
+                ('rf', RandomForestClassifier(n_estimators=30, max_depth=8, random_state=42)),
+                ('svm', SVC(kernel='rbf', probability=True, random_state=42)),
+                ('lr', LogisticRegression(max_iter=500, random_state=42))
+            ]
+            return VotingClassifier(estimators=estimators, voting='soft')
+        elif model_type == 'stacking':
+            # Stacking ensemble with meta-learner
+            base_estimators = [
+                ('rf', RandomForestClassifier(n_estimators=30, max_depth=8, random_state=42)),
+                ('gb', GradientBoostingClassifier(n_estimators=50, learning_rate=0.1, max_depth=4, random_state=42)),
+                ('svm', SVC(kernel='rbf', probability=True, random_state=42))
+            ]
+            meta_learner = LogisticRegression(max_iter=500, random_state=42)
+            return StackingClassifier(estimators=base_estimators, final_estimator=meta_learner, cv=3)
+        
         elif model_type == 'cnn':
             raise NotImplementedError(
                 "CNN model requires TensorFlow which is not compatible with Python 3.12. "
-                "Please use: Random Forest, SVM, or Logistic Regression instead."
+                "Please use: Random Forest, SVM, Logistic Regression, or Ensemble methods instead."
             )
         else:
-            raise ValueError(f"Model type '{model_type}' not supported. Available: random_forest, svm, logistic_regression")
+            raise ValueError(
+                f"Model type '{model_type}' not supported. "
+                f"Available: random_forest, svm, logistic_regression, gradient_boosting, adaboost, bagging, voting, stacking"
+            )
     
     def train_local(self, epochs=5):
         """Entraîne le modèle local sur les données du client"""
@@ -1256,9 +1290,19 @@ def main_with_config(config, callback=None):
                 elif client_id in server.suspicious_clients:
                     print(f"      ⚠️  STATUT: SUSPECT")
     
+    # Résumé de la rotation de données
+    if rotation_history:
+        print("\n🔄 RÉSUMÉ DES ROTATIONS DE DONNÉES:")
+        total_rotations = len(rotation_history)
+        rounds_with_rotation = len(set(r['round'] for r in rotation_history))
+        print(f"   Rounds avec rotation: {rounds_with_rotation}")
+        print(f"   Nombre total de transferts: {total_rotations}")
+        print(f"   Stratégie utilisée: {DATA_ROTATION_STRATEGY.upper()}")
+        print(f"   Note: Les données changent de worker à chaque round")
+    
     # Résumé de la redistribution de données
     if redistribution_history:
-        print("\n📦 RÉSUMÉ DE LA REDISTRIBUTION DE DONNÉES:")
+        print("\n📦 RÉSUMÉ DE LA REDISTRIBUTION DE DONNÉES (WORKERS BLOQUÉS):")
         blocked_workers = set(log['from_worker'] for log in redistribution_history)
         recipients = set(log['to_worker'] for log in redistribution_history)
         total_samples = sum(log['samples'] for log in redistribution_history)
@@ -1266,7 +1310,7 @@ def main_with_config(config, callback=None):
         print(f"   Workers récipiendaires: {len(recipients)} ({', '.join(map(str, sorted(recipients)))})")
         print(f"   Total d'échantillons redistribués: {total_samples}")
         print(f"   Nombre de transferts: {len(redistribution_history)}")
-        print(f"   Stratégie utilisée: {DATA_REDISTRIBUTION_STRATEGY.upper()}")
+        print(f"   Stratégie utilisée: {DATA_REDISTRIBUTION_STRATEGY.UPPER()}")
     
     # Sauvegarde finale
     # Préparer les données de sécurité

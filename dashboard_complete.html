@@ -352,13 +352,27 @@
                     <div class="input-group">
                         <label>Model Type</label>
                         <select id="modelType" onchange="checkModelType()">
-                            <option value="random_forest">Random Forest </option>
-                            <option value="svm">Support Vector Machine </option>
-                            <option value="logistic_regression">Logistic Regression </option>
-                            <option value="cnn">CNN (Not Available - TensorFlow incompatible)</option>
+                            <optgroup label="🎯 Base Models">
+                                <option value="random_forest">Random Forest (Ensemble de base)</option>
+                                <option value="svm">Support Vector Machine</option>
+                                <option value="logistic_regression">Logistic Regression</option>
+                            </optgroup>
+                            <optgroup label="🚀 Ensemble Learning">
+                                <option value="gradient_boosting">Gradient Boosting (Boosting)</option>
+                                <option value="adaboost">AdaBoost (Adaptive Boosting)</option>
+                                <option value="bagging">Bagging (Bootstrap Aggregating)</option>
+                                <option value="voting">Voting Ensemble (RF+SVM+LR)</option>
+                                <option value="stacking">Stacking Ensemble (Meta-learning)</option>
+                            </optgroup>
+                            <optgroup label="❌ Non disponible">
+                                <option value="cnn" disabled>CNN (TensorFlow incompatible)</option>
+                            </optgroup>
                         </select>
                         <div id="modelWarning" style="display: none; color: var(--danger); margin-top: 10px; padding: 10px; background: #ffebee; border-radius: 5px;">
-                            <strong>Warning:</strong> <span id="warningText"></span>
+                            <strong>⚠️ Warning:</strong> <span id="warningText"></span>
+                        </div>
+                        <div id="modelInfo" style="display: none; color: #1976d2; margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 5px; font-size: 13px;">
+                            <strong>📊 Info:</strong> <span id="modelDescription"></span>
                         </div>
                     </div>
                     <div class="input-group">
@@ -371,14 +385,26 @@
                         </select>
                     </div>
                     <div class="input-group">
-                        <label>Data Redistribution Strategy</label>
+                        <label>Data Rotation Strategy (Change data each round)</label>
+                        <select id="rotationStrategy" onchange="checkRotationStrategy()">
+                            <option value="none">No Rotation (Données fixes)</option>
+                            <option value="circular">Circular Rotation (Worker 1→2→3→1)</option>
+                            <option value="random">Random Shuffle (Mélange aléatoire)</option>
+                            <option value="swap_pairs">Swap Pairs (Échange par paires 1↔2, 3↔4)</option>
+                        </select>
+                        <div id="rotationInfo" style="display: none; color: #9c27b0; margin-top: 10px; padding: 10px; background: #f3e5f5; border-radius: 5px; font-size: 13px;">
+                            <strong>🔄 Rotation:</strong> <span id="rotationDescription"></span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Data Redistribution Strategy (For blocked workers)</label>
                         <select id="redistributionStrategy" onchange="checkRedistributionStrategy()">
                             <option value="all">All Active Workers (Redistribuer à tous)</option>
                             <option value="honest_only">Honest Workers Only (Travailleurs honnêtes)</option>
                             <option value="best_performers">Best Performers (Top 50% par score)</option>
                         </select>
                         <div id="redistributionInfo" style="display: none; color: #1976d2; margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 5px; font-size: 13px;">
-                            <strong>📊 Stratégie:</strong> <span id="redistributionDescription"></span>
+                            <strong>� Redistribution:</strong> <span id="redistributionDescription"></span>
                         </div>
                     </div>
                     <div class="input-group">
@@ -599,21 +625,45 @@
             const modelType = document.getElementById('modelType').value;
             const warning = document.getElementById('modelWarning');
             const warningText = document.getElementById('warningText');
+            const modelInfo = document.getElementById('modelInfo');
+            const modelDesc = document.getElementById('modelDescription');
             const startBtn = document.getElementById('startBtn');
+            
+            const descriptions = {
+                'random_forest': 'Ensemble de base avec 50 arbres de décision. Rapide, robuste au surapprentissage.',
+                'svm': 'Puissant mais lent. Trouve la meilleure frontière de séparation.',
+                'logistic_regression': 'Modèle simple et rapide. Bon pour classification linéaire.',
+                'gradient_boosting': '🚀 Boosting séquentiel avec 100 estimateurs. Corrige erreurs progressivement. Très précis mais plus lent.',
+                'adaboost': '🚀 Adaptive Boosting avec 50 estimateurs. Focus sur exemples difficiles. Bon compromis vitesse/précision.',
+                'bagging': '🚀 Bootstrap Aggregating avec 50 estimateurs. Réduit variance. Rapide et robuste.',
+                'voting': '🚀 Combine RF + SVM + LR. Vote majoritaire pondéré. Haute précision, robuste.',
+                'stacking': '🚀 Meta-learning à 2 niveaux. RF+GB+SVM → LogReg. Meilleure précision mais le plus lent.',
+                'cnn': 'Non disponible - TensorFlow incompatible avec Python 3.12'
+            };
             
             if (modelType === 'cnn') {
                 warningText.textContent = 'CNN is not available. TensorFlow is incompatible with Python 3.12. Please select another model.';
                 warning.style.display = 'block';
+                modelInfo.style.display = 'none';
                 startBtn.disabled = true;
-            } else if (modelType === 'svm') {
-                warningText.textContent = 'SVM training is slow and may take several minutes. Consider using Random Forest or Logistic Regression for faster results.';
+            } else if (modelType === 'svm' || modelType === 'stacking') {
+                warningText.textContent = `${modelType === 'svm' ? 'SVM' : 'Stacking'} training is slow and may take several minutes. Consider using faster ensemble methods like Bagging or AdaBoost.`;
                 warning.style.display = 'block';
                 warning.style.background = '#fff8e1';
                 warning.style.color = '#f57c00';
                 startBtn.disabled = false;
+                modelDesc.textContent = descriptions[modelType];
+                modelInfo.style.display = 'block';
             } else {
                 warning.style.display = 'none';
                 startBtn.disabled = false;
+                // Show description for all other models
+                if (descriptions[modelType]) {
+                    modelDesc.textContent = descriptions[modelType];
+                    modelInfo.style.display = 'block';
+                } else {
+                    modelInfo.style.display = 'none';
+                }
             }
         }
         
@@ -639,6 +689,26 @@
             }
         }
         
+        function checkRotationStrategy() {
+            const strategy = document.getElementById('rotationStrategy').value;
+            const rotationInfo = document.getElementById('rotationInfo');
+            const rotationDesc = document.getElementById('rotationDescription');
+            
+            const descriptions = {
+                'none': 'Pas de rotation - chaque worker garde ses données tout au long de l\'entraînement.',
+                'circular': 'Rotation circulaire - chaque worker reçoit les données du worker précédent à chaque round (W1→W2→W3→W1).',
+                'random': 'Mélange aléatoire complet - les données sont redistribuées aléatoirement entre tous les workers à chaque round.',
+                'swap_pairs': 'Échange par paires - les workers échangent leurs données par paires (1↔2, 3↔4, etc.) à chaque round.'
+            };
+            
+            if (strategy === 'none') {
+                rotationInfo.style.display = 'none';
+            } else {
+                rotationDesc.textContent = descriptions[strategy];
+                rotationInfo.style.display = 'block';
+            }
+        }
+        
         function checkRedistributionStrategy() {
             const strategy = document.getElementById('redistributionStrategy').value;
             const redistributionInfo = document.getElementById('redistributionInfo');
@@ -661,6 +731,7 @@
                 model_type: document.getElementById('modelType').value,
                 aggregation_method: document.getElementById('aggregationMethod').value,
                 attack_scenario: document.getElementById('attackScenario').value,
+                rotation_strategy: document.getElementById('rotationStrategy').value,
                 redistribution_strategy: document.getElementById('redistributionStrategy').value
             };
             

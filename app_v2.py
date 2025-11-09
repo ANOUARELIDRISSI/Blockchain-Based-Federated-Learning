@@ -73,6 +73,7 @@ def run_federated_learning(config):
             'aggregation_method': config['aggregation_method'],
             'attack_scenario': config.get('attack_scenario', 'none'),
             'redistribution_strategy': config.get('redistribution_strategy', 'all'),
+            'rotation_strategy': config.get('rotation_strategy', 'none'),
             'data_path': 'synthetic_or_data_classified.csv',
             'output_dir': OUTPUT_DIR,
             'realtime_file': REALTIME_FILE
