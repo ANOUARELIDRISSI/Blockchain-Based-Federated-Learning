@@ -140,6 +140,23 @@
             font-size: 1em;
         }
         
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
         button {
             cursor: pointer;
             background: var(--secondary);
@@ -342,37 +359,37 @@
                 <h2><i class="fas fa-cog"></i> Training Configuration</h2>
                 <div class="grid">
                     <div class="input-group">
-                        <label>Number of Workers</label>
-                        <input type="number" id="numWorkers" value="5" min="2" max="10">
+                        <label for="numWorkers">Number of Workers</label>
+                        <input type="number" id="numWorkers" name="numWorkers" value="5" min="2" max="10" step="1" autocomplete="off">
                     </div>
                     <div class="input-group">
-                        <label>Number of Rounds</label>
-                        <input type="number" id="numRounds" value="5" min="1" max="20">
+                        <label for="numRounds">Number of Rounds</label>
+                        <input type="number" id="numRounds" name="numRounds" value="5" min="1" max="20" step="1" autocomplete="off">
                     </div>
                     <div class="input-group">
-                        <label>Model Type</label>
-                        <select id="modelType" onchange="checkModelType()">
-                            <optgroup label="🎯 Base Models">
+                        <label for="modelType">Model Type</label>
+                        <select id="modelType" name="modelType" onchange="checkModelType()">
+                            <optgroup label="Base Models">
                                 <option value="random_forest">Random Forest (Ensemble de base)</option>
                                 <option value="svm">Support Vector Machine</option>
                                 <option value="logistic_regression">Logistic Regression</option>
                             </optgroup>
-                            <optgroup label="🚀 Ensemble Learning">
+                            <optgroup label="Ensemble Learning">
                                 <option value="gradient_boosting">Gradient Boosting (Boosting)</option>
                                 <option value="adaboost">AdaBoost (Adaptive Boosting)</option>
                                 <option value="bagging">Bagging (Bootstrap Aggregating)</option>
                                 <option value="voting">Voting Ensemble (RF+SVM+LR)</option>
                                 <option value="stacking">Stacking Ensemble (Meta-learning)</option>
                             </optgroup>
-                            <optgroup label="❌ Non disponible">
+                            <optgroup label="Non disponible">
                                 <option value="cnn" disabled>CNN (TensorFlow incompatible)</option>
                             </optgroup>
                         </select>
                         <div id="modelWarning" style="display: none; color: var(--danger); margin-top: 10px; padding: 10px; background: #ffebee; border-radius: 5px;">
-                            <strong>⚠️ Warning:</strong> <span id="warningText"></span>
+                            <strong><i class="fas fa-exclamation-triangle"></i> Warning:</strong> <span id="warningText"></span>
                         </div>
                         <div id="modelInfo" style="display: none; color: #1976d2; margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 5px; font-size: 13px;">
-                            <strong>📊 Info:</strong> <span id="modelDescription"></span>
+                            <strong><i class="fas fa-info-circle"></i> Info:</strong> <span id="modelDescription"></span>
                         </div>
                     </div>
                     <div class="input-group">
@@ -385,6 +402,31 @@
                         </select>
                     </div>
                     <div class="input-group">
+                        <label>Consensus Strategy</label>
+                        <select id="consensusStrategy">
+                            <optgroup label="Maximum Security">
+                                <option value="bulyan">Bulyan - Ultra-Robust (Krum + Trimmed Mean)</option>
+                                <option value="krum">Krum - Byzantine-Tolerant (Multi-Krum)</option>
+                            </optgroup>
+                            <optgroup label="Balanced Robustness">
+                                <option value="geometric_median">Geometric Median - L2-Robust</option>
+                                <option value="trimmed_mean">Trimmed Mean - Remove 10% Extremes</option>
+                                <option value="norm_clipping">Norm Clipping - Limit Large Updates</option>
+                                <option value="coordinate_median">Coordinate Median - Dimension-wise</option>
+                            </optgroup>
+                            <optgroup label="Performance-Based">
+                                <option value="weighted">Weighted - By Accuracy</option>
+                                <option value="median">Median - Outlier Resistant</option>
+                            </optgroup>
+                            <optgroup label="Fast and Simple">
+                                <option value="majority">Majority/FedAvg - Fastest</option>
+                            </optgroup>
+                        </select>
+                        <div id="consensusInfo" style="color: #666; font-size: 12px; margin-top: 5px;">
+                            <i class="fas fa-info-circle"></i> <span id="consensusDescription">Bulyan recommended for strong attack scenarios</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
                         <label>Data Rotation Strategy (Change data each round)</label>
                         <select id="rotationStrategy" onchange="checkRotationStrategy()">
                             <option value="none">No Rotation (Données fixes)</option>
@@ -393,7 +435,7 @@
                             <option value="swap_pairs">Swap Pairs (Échange par paires 1↔2, 3↔4)</option>
                         </select>
                         <div id="rotationInfo" style="display: none; color: #9c27b0; margin-top: 10px; padding: 10px; background: #f3e5f5; border-radius: 5px; font-size: 13px;">
-                            <strong>🔄 Rotation:</strong> <span id="rotationDescription"></span>
+                            <strong><i class="fas fa-sync-alt"></i> Rotation:</strong> <span id="rotationDescription"></span>
                         </div>
                     </div>
                     <div class="input-group">
@@ -404,7 +446,7 @@
                             <option value="best_performers">Best Performers (Top 50% par score)</option>
                         </select>
                         <div id="redistributionInfo" style="display: none; color: #1976d2; margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 5px; font-size: 13px;">
-                            <strong>� Redistribution:</strong> <span id="redistributionDescription"></span>
+                            <strong><i class="fas fa-share-alt"></i> Redistribution:</strong> <span id="redistributionDescription"></span>
                         </div>
                     </div>
                     <div class="input-group">
@@ -422,12 +464,15 @@
                         </div>
                     </div>
                 </div>
-                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
                     <button id="startBtn" onclick="startTraining()">
                         <i class="fas fa-play"></i> Start Training
                     </button>
                     <button id="stopBtn" onclick="stopTraining()" disabled style="background: var(--danger);">
                         <i class="fas fa-stop"></i> Stop Training
+                    </button>
+                    <button onclick="resetCache()" style="background: #ff9800;">
+                        <i class="fas fa-trash-alt"></i> Clear Cache
                     </button>
                 </div>
             </div>
@@ -633,11 +678,11 @@
                 'random_forest': 'Ensemble de base avec 50 arbres de décision. Rapide, robuste au surapprentissage.',
                 'svm': 'Puissant mais lent. Trouve la meilleure frontière de séparation.',
                 'logistic_regression': 'Modèle simple et rapide. Bon pour classification linéaire.',
-                'gradient_boosting': '🚀 Boosting séquentiel avec 100 estimateurs. Corrige erreurs progressivement. Très précis mais plus lent.',
-                'adaboost': '🚀 Adaptive Boosting avec 50 estimateurs. Focus sur exemples difficiles. Bon compromis vitesse/précision.',
-                'bagging': '🚀 Bootstrap Aggregating avec 50 estimateurs. Réduit variance. Rapide et robuste.',
-                'voting': '🚀 Combine RF + SVM + LR. Vote majoritaire pondéré. Haute précision, robuste.',
-                'stacking': '🚀 Meta-learning à 2 niveaux. RF+GB+SVM → LogReg. Meilleure précision mais le plus lent.',
+                'gradient_boosting': 'Boosting séquentiel avec 100 estimateurs. Corrige erreurs progressivement. Très précis mais plus lent.',
+                'adaboost': 'Adaptive Boosting avec 50 estimateurs. Focus sur exemples difficiles. Bon compromis vitesse/précision.',
+                'bagging': 'Bootstrap Aggregating avec 50 estimateurs. Réduit variance. Rapide et robuste.',
+                'voting': 'Combine RF + SVM + LR. Vote majoritaire pondéré. Haute précision, robuste.',
+                'stacking': 'Meta-learning à 2 niveaux. RF+GB+SVM → LogReg. Meilleure précision mais le plus lent.',
                 'cnn': 'Non disponible - TensorFlow incompatible avec Python 3.12'
             };
             
@@ -675,10 +720,10 @@
             const descriptions = {
                 'none': 'Normal training without any attacks. All workers are honest.',
                 'single_attacker': 'One random worker will perform a malicious attack (poisoned data or model poisoning).',
-                'multiple_attackers': '30% of workers will be malicious with DIVERSE attack types (each gets different attack with penalties from -15pts to -45pts).',
+                'multiple_attackers': '30% of workers will be malicious with diverse attack types (each gets different attack with penalties from -15pts to -45pts).',
                 'coordinated_attack': '50% of workers will coordinate the same attack to try to compromise the system.',
                 'random_attacks': '40% of workers will perform random attacks with varying intensity.',
-                'diverse_attacks': '⭐ BEST WITH 7+ WORKERS! Each worker gets a different attack: W1 (-15pts light), W2 (-20pts medium), W3 (-25pts), W4 (-30pts heavy), W5 (-35pts critical), W6 (-40pts severe), W7 (-45pts maximum). Watch them get blocked at different rounds!'
+                'diverse_attacks': 'BEST WITH 7+ WORKERS - Each worker gets a different attack: W1 (-15pts light), W2 (-20pts medium), W3 (-25pts), W4 (-30pts heavy), W5 (-35pts critical), W6 (-40pts severe), W7 (-45pts maximum). Watch them get blocked at different rounds.'
             };
             
             if (scenario === 'none') {
@@ -687,6 +732,26 @@
                 attackDesc.textContent = descriptions[scenario];
                 attackInfo.style.display = 'block';
             }
+        }
+        
+        function checkConsensusStrategy() {
+            const strategy = document.getElementById('consensusStrategy').value;
+            const consensusDesc = document.getElementById('consensusDescription');
+            
+            const descriptions = {
+                'bulyan': 'Ultra-Robust: Combines Krum and Trimmed Mean. Best defense against 25% Byzantine attackers. Slowest but most secure.',
+                'krum': 'Byzantine-Tolerant: Multi-Krum with distance-based outlier exclusion. Excludes 20% suspicious models. High security.',
+                'geometric_median': 'L2-Robust: Weiszfeld algorithm for geometric median. Minimizes L2 distances. Robust to large deviations.',
+                'trimmed_mean': 'Balanced: Removes 10% extremes on each side. Good balance between robustness and speed.',
+                'norm_clipping': 'Norm-Based: Limits influence of models with large parameter norms. Prevents gradient explosion attacks.',
+                'coordinate_median': 'Dimension-wise: Median on each parameter separately. Robust to coordinate-specific attacks.',
+                'weighted': 'Performance-Based: Weights models by their accuracy. Rewards good workers, but vulnerable to accuracy attacks.',
+                'median': 'Outlier-Resistant: Simple median aggregation. Fast and moderately robust.',
+                'majority': 'Fastest: Simple average (FedAvg). No security, use only without attacks.',
+                'fedavg': 'Fastest: Simple average (FedAvg). No security, use only without attacks.'
+            };
+            
+            consensusDesc.textContent = descriptions[strategy] || 'Strategy description not available';
         }
         
         function checkRotationStrategy() {
@@ -730,6 +795,7 @@
                 num_rounds: parseInt(document.getElementById('numRounds').value),
                 model_type: document.getElementById('modelType').value,
                 aggregation_method: document.getElementById('aggregationMethod').value,
+                consensus_strategy: document.getElementById('consensusStrategy').value,
                 attack_scenario: document.getElementById('attackScenario').value,
                 rotation_strategy: document.getElementById('rotationStrategy').value,
                 redistribution_strategy: document.getElementById('redistributionStrategy').value
@@ -761,6 +827,35 @@
             if (updateInterval) {
                 clearInterval(updateInterval);
                 updateInterval = null;
+            }
+        }
+        
+        async function resetCache() {
+            if (!confirm('Are you sure you want to clear all cached data? This will reset all training results.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/reset_cache', {method: 'POST'});
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    alert('Cache cleared successfully!\nDeleted files: ' + result.deleted_files.join(', '));
+                    
+                    // Rafraîchir l'interface
+                    document.getElementById('progressCard').style.display = 'none';
+                    document.getElementById('statusCard').style.display = 'none';
+                    document.getElementById('progressContent').innerHTML = '<p>No training data. Start a new training session.</p>';
+                    
+                    // Réinitialiser les boutons
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('stopBtn').disabled = true;
+                } else {
+                    alert('❌ Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error clearing cache:', error);
+                alert('❌ Error clearing cache');
             }
         }
         
@@ -798,10 +893,15 @@
         
         async function loadRealtimeData() {
             try {
-                const response = await fetch('/api/realtime_data');
+                // Add timestamp to prevent caching
+                const timestamp = new Date().getTime();
+                const response = await fetch(`/api/realtime_data?t=${timestamp}`);
                 if (response.ok) {
                     const data = await response.json();
+                    console.log('Realtime data loaded:', data.round, '/', data.total_rounds);
                     displayProgress(data);
+                } else {
+                    console.log('No realtime data yet');
                 }
             } catch (error) {
                 console.error('Error loading realtime data:', error);
@@ -812,39 +912,108 @@
             const content = document.getElementById('progressContent');
             
             if (!data || (!data.round && !data.rounds_history)) {
-                content.innerHTML = '<p>Waiting for training data...</p>';
+                content.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Waiting for training data...</p>';
                 return;
             }
             
+            console.log('Displaying progress for round:', data.round);
+            
             let html = '<div style="margin-bottom: 20px;">';
-            html += `<h3>Current Round: ${data.round || 0} / ${data.total_rounds || 0}</h3>`;
-            html += `<h3>Global Accuracy: ${((data.global_accuracy || 0) * 100).toFixed(2)}%</h3>`;
+            html += `<h3><i class="fas fa-chart-line"></i> Round: ${data.round || 0} / ${data.total_rounds || 0}</h3>`;
+            html += `<h3><i class="fas fa-bullseye"></i> Global Accuracy: ${((data.global_accuracy || 0) * 100).toFixed(2)}%</h3>`;
+            
+            // Attack and Consensus Info
+            if (data.attack_scenario && data.attack_scenario !== 'none') {
+                html += `<p style="color: #ff5722;"><i class="fas fa-shield-alt"></i> <strong>Attack Mode:</strong> ${data.attack_scenario}</p>`;
+            }
+            if (data.consensus_strategy) {
+                html += `<p style="color: #2196F3;"><i class="fas fa-handshake"></i> <strong>Consensus:</strong> ${data.consensus_strategy.toUpperCase()}</p>`;
+            }
+            
+            // Blocked and Suspicious
+            if (data.blocked_workers && data.blocked_workers.length > 0) {
+                html += `<p style="color: #e74c3c;"><i class="fas fa-ban"></i> <strong>Blocked Workers:</strong> ${data.blocked_workers.join(', ')}</p>`;
+            }
+            if (data.suspicious_workers && data.suspicious_workers.length > 0) {
+                html += `<p style="color: #ff9800;"><i class="fas fa-exclamation-triangle"></i> <strong>Suspicious Workers:</strong> ${data.suspicious_workers.join(', ')}</p>`;
+            }
             html += '</div>';
             
-            // Afficher les workers
+            // Afficher les workers avec toutes les infos
             if (data.workers && data.workers.length > 0) {
-                html += '<h4>Workers Performance:</h4>';
-                html += '<table><tr><th>Worker ID</th><th>Accuracy</th><th>Samples</th><th>Training Time</th><th>Status</th></tr>';
+                html += '<h4><i class="fas fa-users"></i> Workers Status:</h4>';
+                html += '<table><tr><th>Worker</th><th>Accuracy</th><th>Samples</th><th>Time</th><th>Score</th><th>Status</th></tr>';
                 
                 data.workers.forEach(worker => {
-                    const statusColor = worker.penalized ? '#e74c3c' : '#27ae60';
-                    const statusText = worker.penalized ? 'PENALIZED' : 'OK';
+                    let statusColor = '#27ae60';
+                    let statusText = 'OK';
+                    let statusIcon = 'fa-check-circle';
+                    
+                    if (worker.blocked) {
+                        statusColor = '#e74c3c';
+                        statusText = 'BLOCKED';
+                        statusIcon = 'fa-ban';
+                    } else if (worker.penalized) {
+                        statusColor = '#ff9800';
+                        statusText = 'PENALIZED';
+                        statusIcon = 'fa-exclamation-triangle';
+                    } else if (worker.suspicious) {
+                        statusColor = '#ff5722';
+                        statusText = 'SUSPICIOUS';
+                        statusIcon = 'fa-eye';
+                    }
+                    
+                    const reputationScore = worker.reputation_score || 100;
+                    const scoreColor = reputationScore > 70 ? '#27ae60' : reputationScore > 50 ? '#ff9800' : '#e74c3c';
+                    
                     html += `
                         <tr>
-                            <td>Worker ${worker.id}</td>
+                            <td><strong>Worker ${worker.id}</strong></td>
                             <td>${(worker.test_accuracy * 100).toFixed(2)}%</td>
                             <td>${worker.num_samples}</td>
                             <td>${worker.training_time.toFixed(2)}s</td>
-                            <td style="color: ${statusColor}; font-weight: bold;">${statusText}</td>
+                            <td style="color: ${scoreColor}; font-weight: bold;">${reputationScore.toFixed(0)}/100</td>
+                            <td style="color: ${statusColor}; font-weight: bold;">
+                                <i class="fas ${statusIcon}"></i> ${statusText}
+                            </td>
                         </tr>
                     `;
                 });
                 html += '</table>';
             }
             
+            // Afficher les pénalités si disponibles
+            if (data.penalties && Object.keys(data.penalties).length > 0) {
+                html += '<h4><i class="fas fa-gavel"></i> Worker Penalties:</h4>';
+                html += '<table><tr><th>Worker</th><th>Total Penalties</th><th>Score</th><th>Details</th></tr>';
+                
+                for (const [workerId, penaltyList] of Object.entries(data.penalties)) {
+                    const totalPenalty = penaltyList.reduce((sum, p) => sum + p.penalty, 0);
+                    const currentScore = data.client_scores ? data.client_scores[workerId] : 100;
+                    const scoreColor = currentScore > 70 ? '#27ae60' : currentScore > 50 ? '#ff9800' : currentScore > 30 ? '#ff5722' : '#e74c3c';
+                    
+                    let detailsHtml = '<ul style="margin: 5px 0; padding-left: 20px; text-align: left;">';
+                    penaltyList.forEach(p => {
+                        const reasons = Array.isArray(p.reasons) ? p.reasons.join(', ') : p.reasons;
+                        detailsHtml += `<li>Round ${p.round}: -${p.penalty} pts (${reasons})</li>`;
+                    });
+                    detailsHtml += '</ul>';
+                    
+                    html += `
+                        <tr>
+                            <td><strong>Worker ${workerId}</strong></td>
+                            <td style="color: #e74c3c; font-weight: bold;">-${totalPenalty} pts</td>
+                            <td style="color: ${scoreColor}; font-weight: bold;">${currentScore.toFixed(0)}/100</td>
+                            <td>${detailsHtml}</td>
+                        </tr>
+                    `;
+                }
+                html += '</table>';
+            }
+            
             // Si disponible, afficher l'historique
             if (data.rounds_history) {
-                html += '<h4>Training History:</h4>';
+                html += '<h4><i class="fas fa-history"></i> Training History:</h4>';
                 html += '<table><tr><th>Round</th><th>Global Accuracy</th></tr>';
                 data.rounds_history.forEach(round => {
                     html += `
@@ -894,14 +1063,14 @@
             console.log('Chain length:', length);
             
             if (!chain || chain.length === 0) {
-                content.innerHTML = '<p style="color: orange;">⚠️ No blockchain data available. Please complete training first.</p>';
+                content.innerHTML = '<p style="color: orange;">No blockchain data available. Please complete training first.</p>';
                 return;
             }
             
             let html = `<p style="color: green; margin-bottom: 15px; font-size: 18px;">
-                <strong>✓ Blockchain Loaded:</strong> ${length} blocks | 
+                <strong>Blockchain Loaded:</strong> ${length} blocks | 
                 Difficulty: ${data.difficulty || 2} | 
-                Valid: ${isValid ? '✅ Yes' : '❌ No'}
+                Valid: ${isValid ? 'Yes' : 'No'}
             </p>`;
             
             chain.forEach((block, idx) => {
@@ -1032,11 +1201,59 @@
                 
                 if (response.ok) {
                     const result = await response.json();
+                    
+                    // Déterminer la couleur selon la prédiction
+                    let predColor = '#27ae60'; // Normal = vert
+                    if (result.prediction === 'Warning') predColor = '#f39c12'; // Warning = orange
+                    if (result.prediction === 'Critique') predColor = '#e74c3c'; // Critique = rouge
+                    
+                    // Générer le tableau des votes si disponible
+                    let votesHtml = '';
+                    if (result.all_votes) {
+                        votesHtml = '<div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">';
+                        votesHtml += '<h4 style="margin: 0 0 10px 0; font-size: 14px;">Model Votes:</h4>';
+                        votesHtml += '<div style="display: flex; gap: 10px; justify-content: center;">';
+                        for (const [className, votes] of Object.entries(result.all_votes)) {
+                            const width = (votes / result.num_models_used) * 100;
+                            votesHtml += `
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">${className}</div>
+                                    <div style="background: #ddd; border-radius: 3px; height: 20px; position: relative; overflow: hidden;">
+                                        <div style="background: ${predColor}; height: 100%; width: ${width}%;"></div>
+                                    </div>
+                                    <div style="font-size: 12px; margin-top: 3px;">${votes}/${result.num_models_used}</div>
+                                </div>
+                            `;
+                        }
+                        votesHtml += '</div></div>';
+                    }
+                    
                     document.getElementById('predictionResult').innerHTML = `
-                        <div class="prediction-result">
+                        <div class="prediction-result" style="border-left: 4px solid ${predColor};">
                             <h3><i class="fas fa-check-circle"></i> Prediction Result</h3>
-                            <p style="font-size: 1.5em; margin: 10px 0;"><strong>${result.prediction}</strong></p>
-                            <p>Confidence: ${(result.confidence * 100).toFixed(2)}%</p>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <div style="font-size: 2em; font-weight: bold; color: ${predColor};">
+                                    ${result.prediction}
+                                </div>
+                                <div style="font-size: 1.2em; color: #666; margin-top: 10px;">
+                                    Confidence: ${(result.confidence * 100).toFixed(2)}%
+                                </div>
+                                <div style="font-size: 0.9em; color: #999; margin-top: 5px;">
+                                    <i class="fas fa-layer-group"></i> Based on ${result.num_models_used} federated models
+                                </div>
+                            </div>
+                            ${votesHtml}
+                            <div style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px; font-size: 13px;">
+                                <i class="fas fa-info-circle"></i> This prediction is made by aggregating ${result.num_models_used} worker models using majority voting from the federated learning system.
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const error = await response.json();
+                    document.getElementById('predictionResult').innerHTML = `
+                        <div class="prediction-result" style="border-left: 4px solid #e74c3c; background: #ffebee;">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+                            <p style="color: #c62828;">${error.error}</p>
                         </div>
                     `;
                 }
@@ -1162,32 +1379,90 @@
                 const response = await fetch('/api/realtime_data');
                 if (response.ok) {
                     const data = await response.json();
-                    displayConsensus(data.consensus_data || {});
+                    displayConsensus(data.consensus_data || {}, data.consensus_strategy);
                 }
             } catch (error) {
                 console.error('Error loading consensus:', error);
             }
         }
         
-        function displayConsensus(consensus) {
+        function displayConsensus(consensus, consensusStrategy) {
             const content = document.getElementById('consensusContent');
             if (!consensus.threshold) {
                 content.innerHTML = '<p>No consensus data available.</p>';
                 return;
             }
             
+            // Strategy display with descriptions
+            const strategyInfo = {
+                'bulyan': { name: 'Bulyan', desc: 'Ultra-Robust (Krum + Trimmed Mean)', color: '#d32f2f' },
+                'krum': { name: 'Krum', desc: 'Byzantine-Tolerant (Multi-Krum)', color: '#f57c00' },
+                'geometric_median': { name: 'Geometric Median', desc: 'L2-Robust Aggregation', color: '#1976d2' },
+                'trimmed_mean': { name: 'Trimmed Mean', desc: 'Remove 10% Extremes', color: '#388e3c' },
+                'norm_clipping': { name: 'Norm Clipping', desc: 'Limit Large Updates', color: '#7b1fa2' },
+                'coordinate_median': { name: 'Coordinate Median', desc: 'Dimension-wise Median', color: '#0097a7' },
+                'weighted': { name: 'Weighted', desc: 'By Accuracy', color: '#689f38' },
+                'median': { name: 'Median', desc: 'Outlier Resistant', color: '#afb42b' },
+                'majority': { name: 'Majority/FedAvg', desc: 'Fast and Simple', color: '#757575' },
+                'fedavg': { name: 'FedAvg', desc: 'Fast and Simple', color: '#757575' }
+            };
+            
+            const strategy = strategyInfo[consensusStrategy] || { 
+                name: consensusStrategy || 'Unknown', 
+                desc: 'Custom Strategy',
+                color: '#616161'
+            };
+            
             let html = `
-                <p><strong>Consensus Threshold:</strong> ${(consensus.threshold * 100).toFixed(2)}%</p>
-                <p><strong>Average Accuracy:</strong> ${(consensus.average_accuracy * 100).toFixed(2)}%</p>
-                <p><strong>Penalized Workers:</strong> ${consensus.penalized_clients ? consensus.penalized_clients.length : 0}</p>
+                <div style="background: linear-gradient(135deg, ${strategy.color}15, ${strategy.color}05); 
+                            border-left: 4px solid ${strategy.color}; 
+                            padding: 15px; 
+                            margin-bottom: 20px; 
+                            border-radius: 8px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 18px; font-weight: bold; color: ${strategy.color};">
+                                Strategy: ${strategy.name}
+                            </div>
+                            <div style="font-size: 13px; color: #666; margin-top: 2px;">
+                                ${strategy.desc}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 15px;">
+                        <div style="background: white; padding: 10px; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                            <div style="font-size: 12px; color: #999; text-transform: uppercase;">Consensus Threshold</div>
+                            <div style="font-size: 20px; font-weight: bold; color: ${strategy.color}; margin-top: 5px;">
+                                ${(consensus.threshold * 100).toFixed(1)}%
+                            </div>
+                        </div>
+                        <div style="background: white; padding: 10px; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                            <div style="font-size: 12px; color: #999; text-transform: uppercase;">Average Accuracy</div>
+                            <div style="font-size: 20px; font-weight: bold; color: #2196F3; margin-top: 5px;">
+                                ${(consensus.average_accuracy * 100).toFixed(2)}%
+                            </div>
+                        </div>
+                        <div style="background: white; padding: 10px; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                            <div style="font-size: 12px; color: #999; text-transform: uppercase;">Penalized Workers</div>
+                            <div style="font-size: 20px; font-weight: bold; color: ${consensus.penalized_clients && consensus.penalized_clients.length > 0 ? '#e74c3c' : '#27ae60'}; margin-top: 5px;">
+                                ${consensus.penalized_clients ? consensus.penalized_clients.length : 0}
+                            </div>
+                        </div>
+                    </div>
+                </div>
             `;
             
             if (consensus.penalized_clients && consensus.penalized_clients.length > 0) {
-                html += '<h3>Penalized Workers:</h3><ul>';
+                html += '<div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 8px;">';
+                html += '<h3 style="margin: 0 0 15px 0; color: #ff9800;"><i class="fas fa-exclamation-triangle"></i> Penalized Workers</h3>';
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">';
                 consensus.penalized_clients.forEach(id => {
-                    html += `<li>Worker ${id}</li>`;
+                    html += `<div style="background: white; padding: 10px; border-radius: 5px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <i class="fas fa-user-slash" style="color: #e74c3c; font-size: 20px;"></i>
+                        <div style="margin-top: 5px; font-weight: bold;">Worker ${id}</div>
+                    </div>`;
                 });
-                html += '</ul>';
+                html += '</div></div>';
             }
             
             content.innerHTML = html;
@@ -1305,13 +1580,13 @@
                 html += `<div>`;
                 html += `<div style="font-size: 18px; font-weight: bold; margin-bottom: 5px;">CRITICAL SECURITY ALERT!</div>`;
                 html += `<div style="font-size: 14px; opacity: 0.95;">${criticalAlerts} worker(s) have exceeded -200 penalty points threshold!</div>`;
-                html += `<div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">⚠️ These workers pose a severe security threat and should be permanently removed from the network.</div>`;
+                html += `<div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">WARNING: These workers pose a severe security threat and should be permanently removed from the network.</div>`;
                 html += `</div></div></div>`;
             }
             
             html += '<table style="width: 100%; border-collapse: collapse; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">';
             html += '<thead><tr style="background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%); color: white; border-bottom: 3px solid #0d47a1;">';
-            html += '<th style="padding: 12px; text-align: center; font-weight: bold;">🏆 Rank</th>';
+            html += '<th style="padding: 12px; text-align: center; font-weight: bold;">Rank</th>';
             html += '<th style="padding: 12px; text-align: left; font-weight: bold;">Worker ID</th>';
             html += '<th style="padding: 12px; text-align: right; font-weight: bold;">Total Penalty</th>';
             html += '<th style="padding: 12px; text-align: center; font-weight: bold;">Current Score</th>';
@@ -1377,7 +1652,7 @@
                 if (isCriticalThreat) {
                     html += `<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">`;
                     html += `<span style="color: #d32f2f; font-size: 16px; text-shadow: 0 0 5px rgba(211, 47, 47, 0.5);">-${totalPenalty.toFixed(1)}</span>`;
-                    html += `<span style="background: #d32f2f; color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px;">⚠️ ALERT</span>`;
+                    html += `<span style="background: #d32f2f; color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px;">ALERT</span>`;
                     html += `</div>`;
                 } else {
                     html += `<span style="color: #e74c3c;">-${totalPenalty.toFixed(1)}</span>`;
@@ -1412,11 +1687,11 @@
                 // Status
                 html += `<td style="padding: 10px; text-align: center;">`;
                 if (isBlocked) {
-                    html += `<span style="background: #d32f2f; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold;">🚫 BLOCKED</span>`;
+                    html += `<span style="background: #d32f2f; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold;">BLOCKED</span>`;
                 } else if (currentScore <= 50) {
-                    html += `<span style="background: #ff9800; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold;">⚠️ CRITICAL</span>`;
+                    html += `<span style="background: #ff9800; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold;">CRITICAL</span>`;
                 } else {
-                    html += `<span style="background: #2196f3; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px;">📊 MONITORED</span>`;
+                    html += `<span style="background: #2196f3; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px;">MONITORED</span>`;
                 }
                 html += `</td></tr>`;
             }
@@ -1697,6 +1972,34 @@
                 refreshSecurity();
             }
         }, 3000);
+        
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            // Initialize consensus strategy description
+            const consensusSelect = document.getElementById('consensusStrategy');
+            if (consensusSelect) {
+                consensusSelect.addEventListener('change', checkConsensusStrategy);
+                checkConsensusStrategy(); // Set initial description
+            }
+            
+            // Ensure input fields are responsive
+            const numWorkers = document.getElementById('numWorkers');
+            const numRounds = document.getElementById('numRounds');
+            
+            if (numWorkers) {
+                numWorkers.addEventListener('focus', function() {
+                    this.select(); // Select all on focus for easy editing
+                });
+            }
+            
+            if (numRounds) {
+                numRounds.addEventListener('focus', function() {
+                    this.select(); // Select all on focus for easy editing
+                });
+            }
+            
+            console.log('Dashboard initialized successfully');
+        });
     </script>
 </body>
 </html>

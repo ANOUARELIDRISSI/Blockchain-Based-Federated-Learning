@@ -1,0 +1,120 @@
+{
+  "total": 15,
+  "success": 7,
+  "failed": 8,
+  "details": [
+    {
+      "model": "random_forest",
+      "attack": "none",
+      "status": "FAILED",
+      "duration": 40.13684701919556
+    },
+    {
+      "model": "random_forest",
+      "attack": "light_poisoning",
+      "status": "FAILED",
+      "duration": 40.191163778305054
+    },
+    {
+      "model": "random_forest",
+      "attack": "diverse_attacks",
+      "status": "FAILED",
+      "duration": 40.2109739780426
+    },
+    {
+      "model": "logistic_regression",
+      "attack": "none",
+      "status": "FAILED",
+      "duration": 40.20383667945862
+    },
+    {
+      "model": "logistic_regression",
+      "attack": "light_poisoning",
+      "status": "FAILED",
+      "duration": 40.16724157333374
+    },
+    {
+      "model": "logistic_regression",
+      "attack": "diverse_attacks",
+      "status": "FAILED",
+      "duration": 40.19632315635681
+    },
+    {
+      "model": "gradient_boosting",
+      "attack": "none",
+      "status": "FAILED",
+      "duration": 40.2279953956604
+    },
+    {
+      "model": "gradient_boosting",
+      "attack": "light_poisoning",
+      "status": "FAILED",
+      "duration": 40.275717973709106
+    },
+    {
+      "model": "gradient_boosting",
+      "attack": "diverse_attacks",
+      "status": "SUCCESS",
+      "duration": 247.05347323417664
+    },
+    {
+      "model": "adaboost",
+      "attack": "none",
+      "status": "SUCCESS",
+      "duration": 25.446964025497437
+    },
+    {
+      "model": "adaboost",
+      "attack": "light_poisoning",
+      "status": "SUCCESS",
+      "duration": 25.381583213806152
+    },
+    {
+      "model": "adaboost",
+      "attack": "diverse_attacks",
+      "status": "SUCCESS",
+      "duration": 25.44967818260193
+    },
+    {
+      "model": "bagging",
+      "attack": "none",
+      "status": "SUCCESS",
+      "duration": 20.298739910125732
+    },
+    {
+      "model": "bagging",
+      "attack": "light_poisoning",
+      "status": "SUCCESS",
+      "duration": 20.35817313194275
+    },
+    {
+      "model": "bagging",
+      "attack": "diverse_attacks",
+      "status": "SUCCESS",
+      "duration": 35.51093649864197
+    }
+  ],
+  "timings": {
+    "random_forest": {
+      "duration": 126.5426938533783,
+      "success_rate": "0/3"
+    },
+    "logistic_regression": {
+      "duration": 126.5711886882782,
+      "success_rate": "0/3"
+    },
+    "gradient_boosting": {
+      "duration": 333.56301164627075,
+      "success_rate": "1/3"
+    },
+    "adaboost": {
+      "duration": 82.2971441745758,
+      "success_rate": "3/3"
+    },
+    "bagging": {
+      "duration": 82.17828011512756,
+      "success_rate": "3/3"
+    }
+  },
+  "total_duration": 751.1526687145233
+}

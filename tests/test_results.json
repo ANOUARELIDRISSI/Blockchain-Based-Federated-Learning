@@ -1,0 +1,127 @@
+{
+  "total": 24,
+  "success": 3,
+  "failed": 21,
+  "details": [
+    {
+      "model": "random_forest",
+      "attack": "none",
+      "status": "SUCCESS"
+    },
+    {
+      "model": "random_forest",
+      "attack": "light_poisoning",
+      "status": "SUCCESS"
+    },
+    {
+      "model": "random_forest",
+      "attack": "diverse_attacks",
+      "status": "SUCCESS"
+    },
+    {
+      "model": "svm",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "svm",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "svm",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    },
+    {
+      "model": "logistic_regression",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "logistic_regression",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "logistic_regression",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    },
+    {
+      "model": "gradient_boosting",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "gradient_boosting",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "gradient_boosting",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    },
+    {
+      "model": "adaboost",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "adaboost",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "adaboost",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    },
+    {
+      "model": "bagging",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "bagging",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "bagging",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    },
+    {
+      "model": "voting",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "voting",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "voting",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    },
+    {
+      "model": "stacking",
+      "attack": "none",
+      "status": "FAILED"
+    },
+    {
+      "model": "stacking",
+      "attack": "light_poisoning",
+      "status": "FAILED"
+    },
+    {
+      "model": "stacking",
+      "attack": "diverse_attacks",
+      "status": "FAILED"
+    }
+  ]
+}

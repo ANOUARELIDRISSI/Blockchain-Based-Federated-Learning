@@ -1,0 +1,22 @@
+[
+  {
+    "strategy": "majority",
+    "success": true
+  },
+  {
+    "strategy": "weighted",
+    "success": true
+  },
+  {
+    "strategy": "median",
+    "success": true
+  },
+  {
+    "strategy": "krum",
+    "success": true
+  },
+  {
+    "strategy": "trimmed_mean",
+    "success": true
+  }
+]
